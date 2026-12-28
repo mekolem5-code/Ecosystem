@@ -189,7 +189,7 @@ private fun DockItem(
     Surface(
         onClick = onClick,
         modifier = Modifier
-            .weight(1f)
+            .width(68.dp)
             .height(48.dp),
         shape = RoundedCornerShape(50),
         color = itemColor
