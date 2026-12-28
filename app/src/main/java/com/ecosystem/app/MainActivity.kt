@@ -224,7 +224,7 @@ private fun ProfileScreen(modifier: Modifier = Modifier) {
         }
         Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            ProfileAvatar(avatarUri = avatarUri, onClick = {
+            ProfileAvatar(avatarUri = avatarUri, context = context, onClick = {
                 photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             })
             Spacer(Modifier.width(16.dp))
@@ -311,13 +311,13 @@ private fun ProfileScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun ProfileAvatar(avatarUri: String?, onClick: () -> Unit) {
+private fun ProfileAvatar(avatarUri: String?, context: Context, onClick: () -> Unit) {
     var bitmap by remember(avatarUri) { mutableStateOf<android.graphics.Bitmap?>(null) }
     LaunchedEffect(avatarUri) {
         bitmap = if (avatarUri == null) null else withContext(Dispatchers.IO) {
             try {
                 val uri = Uri.parse(avatarUri)
-                LocalBitmapLoader.load(uri)
+                LocalBitmapLoader.load(context, uri)
             } catch (_: Exception) { null }
         }
     }
@@ -338,10 +338,9 @@ private fun ProfileAvatar(avatarUri: String?, onClick: () -> Unit) {
 }
 
 private object LocalBitmapLoader {
-    fun load(uri: Uri): android.graphics.Bitmap? {
+    fun load(context: Context, uri: Uri): android.graphics.Bitmap? {
         return try {
-            // The activity's content resolver is accessed through the current process resolver below.
-            null
+            context.contentResolver.openInputStream(uri)?.use { stream -> BitmapFactory.decodeStream(stream) }
         } catch (_: Exception) { null }
     }
 }
