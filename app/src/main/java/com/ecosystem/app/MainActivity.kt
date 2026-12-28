@@ -285,18 +285,30 @@ private fun ProfileScreen(modifier: Modifier = Modifier) {
     }
 
     if (showDescriptionEditor) {
-        EditProfileDialog("Описание профиля", description, "Расскажи немного о себе") {
-            description = it
-            prefs.edit().putString("description", it).apply()
-            showDescriptionEditor = false
-        } onDismiss = { showDescriptionEditor = false }
+        EditProfileDialog(
+            title = "Описание профиля",
+            initial = description,
+            placeholder = "Расскажи немного о себе",
+            onSave = { value ->
+                description = value
+                prefs.edit().putString("description", value).apply()
+                showDescriptionEditor = false
+            },
+            onDismiss = { showDescriptionEditor = false }
+        )
     }
     if (showStatusEditor) {
-        EditProfileDialog("Статус", status, "Напиши свой статус") {
-            status = it.ifBlank { "В сети" }
-            prefs.edit().putString("status", status).apply()
-            showStatusEditor = false
-        } onDismiss = { showStatusEditor = false }
+        EditProfileDialog(
+            title = "Статус",
+            initial = status,
+            placeholder = "Напиши свой статус",
+            onSave = { value ->
+                status = value.ifBlank { "В сети" }
+                prefs.edit().putString("status", status).apply()
+                showStatusEditor = false
+            },
+            onDismiss = { showStatusEditor = false }
+        )
     }
     if (showEditEco) {
         InfoDialog("Изменить Eco", "Редактирование профиля добавим на следующем этапе.") { showEditEco = false }
