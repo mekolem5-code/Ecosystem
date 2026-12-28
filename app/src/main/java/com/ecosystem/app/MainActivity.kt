@@ -378,8 +378,7 @@ private fun ProfileSectionSwitcher(selectedSection: Int, onSelect: (Int) -> Unit
     Surface(
         modifier = Modifier.fillMaxWidth().height(44.dp),
         shape = RoundedCornerShape(50),
-        color = Color.Transparent,
-        border = BorderStroke(1.dp, Color(0xFF777777))
+        color = Color.Transparent
     ) {
         Row(
             modifier = Modifier.fillMaxSize().padding(4.dp),
