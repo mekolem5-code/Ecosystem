@@ -353,8 +353,8 @@ private fun EditEcoScreen(
                         Spacer(Modifier.height(7.dp))
                         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { showIdentitySheet = true }.padding(vertical = 5.dp),
                             verticalAlignment = Alignment.CenterVertically) {
-                            Text(userHandle, color = Color(0xFFB5B5B5), fontSize = 12.sp)
-                            Text("  ·  $userPronouns  ·  $userMbti", color = Color(0xFF929292), fontSize = 11.sp, maxLines = 1)
+                            Text(userHandle, color = Color(0xFFB5B5B5), fontSize = 14.sp)
+                            Text("  ·  $userPronouns  ·  $userMbti", color = Color(0xFFB0B0B0), fontSize = 13.sp, maxLines = 1)
                         }
                     }
                 }
@@ -370,9 +370,9 @@ private fun EditEcoScreen(
         if (showIdentitySheet) {
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.48f)).clickable { showIdentitySheet = false })
             Column(
-                Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(0.62f)
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(0.70f)
                     .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-                    .background(Color(0xFF111111)).border(
+                    .background(Color(0xFF202020)).border(
                         width = 1.dp, color = Color(0xFF454545),
                         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
                     ).padding(horizontal = 20.dp, vertical = 18.dp)
@@ -403,8 +403,8 @@ private fun EditEcoScreen(
                                 pair.forEach { option ->
                                     val selected = userPronouns == option
                                     Surface(onClick = { userPronouns = option }, modifier = Modifier.weight(1f),
-                                        shape = RoundedCornerShape(50), color = Color.Black,
-                                        border = BorderStroke(1.dp, if (selected) Color.White else Color(0xFF555555))) {
+                                        shape = RoundedCornerShape(50), color = Color(0xFF292929),
+                                        border = BorderStroke(1.dp, if (selected) Color.White else Color(0xFF606060))) {
                                         Box(Modifier.padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
                                             Text(option, color = Color.White, fontSize = 12.sp)
                                         }
@@ -413,8 +413,8 @@ private fun EditEcoScreen(
                             }
                         }
                         Surface(onClick = { if (userPronouns != "другое") userPronouns = "другое" },
-                            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(50), color = Color.Black,
-                            border = BorderStroke(1.dp, if (userPronouns == "другое" || userPronouns !in pronounOptions) Color.White else Color(0xFF555555))) {
+                            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(50), color = Color(0xFF292929),
+                            border = BorderStroke(1.dp, if (userPronouns == "другое" || userPronouns !in pronounOptions) Color.White else Color(0xFF606060))) {
                             Box(Modifier.padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
                                 Text("другое", color = Color.White, fontSize = 12.sp)
                             }
@@ -428,14 +428,14 @@ private fun EditEcoScreen(
                     Spacer(Modifier.height(18.dp))
                     Text("MBTI", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                     Spacer(Modifier.height(9.dp))
-                    val mbtiOptions = listOf("INTJ", "INTP", "ENTJ", "ENTP", "INFJ", "INFP", "ENFJ", "ENFP",
-                        "ISTJ", "ISFJ", "ESTJ", "ESFJ", "ISTP", "ISFP", "ESTP", "ESFP")
+                    val mbtiOptions = listOf("ENTJ", "INTJ", "ENTP", "INTP", "ENFJ", "INFJ", "ENFP", "INFP",
+                        "ESTJ", "ISTJ", "ESFJ", "ISFJ", "ESTP", "ISTP", "ESFP", "ISFP")
                     mbtiOptions.chunked(2).forEach { pair ->
                         Row(Modifier.fillMaxWidth().padding(bottom = 7.dp), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                             pair.forEach { option ->
                                 Surface(onClick = { userMbti = option }, modifier = Modifier.weight(1f),
-                                    shape = RoundedCornerShape(50), color = Color.Black,
-                                    border = BorderStroke(1.dp, if (userMbti == option) Color.White else Color(0xFF555555))) {
+                                    shape = RoundedCornerShape(50), color = Color(0xFF292929),
+                                    border = BorderStroke(1.dp, if (userMbti == option) Color.White else Color(0xFF606060))) {
                                     Box(Modifier.padding(vertical = 9.dp), contentAlignment = Alignment.Center) {
                                         Text(option, color = Color.White, fontSize = 12.sp)
                                     }
