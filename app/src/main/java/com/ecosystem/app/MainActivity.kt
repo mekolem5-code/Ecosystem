@@ -3,16 +3,18 @@ package com.ecosystem.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -20,15 +22,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CollectionsBookmark
-import androidx.compose.material.icons.rounded.Explore
-import androidx.compose.material.icons.rounded.Extension
+import androidx.compose.material.icons.rounded.Dashboard
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -39,15 +39,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val AppBackground = Color(0xFF090A0D)
-private val SurfaceColor = Color(0xFF17191F)
+private val AppBackground = Color(0xFF000000)
+private val SurfaceColor = Color(0xFF171717)
+private val DockOutline = Color(0xFF1A1A1A)
+private val SelectedColor = Color(0xFF383838)
 private val AccentColor = Color(0xFF8AB4F8)
-private val MutedText = Color(0xFF9BA1AE)
+private val MutedText = Color(0xFF9B9B9B)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -71,49 +74,132 @@ private fun EcosystemApp() {
         Scaffold(
             containerColor = AppBackground,
             bottomBar = {
-                NavigationBar(
-                    containerColor = SurfaceColor,
-                    contentColor = Color.White
-                ) {
-                    NavigationBarItem(
-                        selected = selectedTab == 0,
-                        onClick = { selectedTab = 0 },
-                        icon = { Icon(Icons.Rounded.Explore, contentDescription = "Обзор") },
-                        label = { Text("Обзор") }
-                    )
-                    NavigationBarItem(
-                        selected = selectedTab == 1,
-                        onClick = { selectedTab = 1 },
-                        icon = { Icon(Icons.Rounded.CollectionsBookmark, contentDescription = "Коллекции") },
-                        label = { Text("Коллекции") }
-                    )
-                    NavigationBarItem(
-                        selected = selectedTab == 2,
-                        onClick = { selectedTab = 2 },
-                        icon = { Icon(Icons.Rounded.Extension, contentDescription = "Игры") },
-                        label = { Text("Игры") }
-                    )
-                    NavigationBarItem(
-                        selected = selectedTab == 3,
-                        onClick = { selectedTab = 3 },
-                        icon = { Icon(Icons.Rounded.Person, contentDescription = "Профиль") },
-                        label = { Text("Профиль") }
-                    )
-                }
+                BottomDock(
+                    selectedTab = selectedTab,
+                    onSelect = { selectedTab = it }
+                )
             }
         ) { innerPadding ->
             when (selectedTab) {
-                0 -> OverviewScreen(Modifier.padding(innerPadding))
-                1 -> PlaceholderScreen("Коллекции", "Здесь будут твои фильмы, книги, игры и другие находки.", Modifier.padding(innerPadding))
-                2 -> PlaceholderScreen("Игры и приложения", "Твои мини-игры и инструменты будут запускаться здесь на весь экран.", Modifier.padding(innerPadding))
-                else -> PlaceholderScreen("Профиль", "Твоё личное пространство и настройки.", Modifier.padding(innerPadding))
+                0 -> FeedScreen(Modifier.padding(innerPadding))
+                1 -> PlaceholderScreen(
+                    "Приложения и игры",
+                    "Здесь будут собраны отдельные приложения, мини-игры и инструменты.",
+                    Modifier.padding(innerPadding)
+                )
+                2 -> PlaceholderScreen(
+                    "Коллекции",
+                    "Здесь будут твои фильмы, сериалы, мультфильмы, книги, музыка и игры.",
+                    Modifier.padding(innerPadding)
+                )
+                else -> PlaceholderScreen(
+                    "Профиль",
+                    "Твоё личное пространство и настройки.",
+                    Modifier.padding(innerPadding)
+                )
             }
         }
     }
 }
 
 @Composable
-private fun OverviewScreen(modifier: Modifier = Modifier) {
+private fun BottomDock(
+    selectedTab: Int,
+    onSelect: (Int) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(AppBackground)
+            .navigationBarsPadding()
+            .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Surface(
+            modifier = Modifier
+                .weight(1f)
+                .height(76.dp)
+                .border(BorderStroke(1.dp, DockOutline), RoundedCornerShape(50)),
+            shape = RoundedCornerShape(50),
+            color = AppBackground,
+            border = BorderStroke(1.dp, DockOutline)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(5.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                DockItem(
+                    selected = selectedTab == 0,
+                    onClick = { onSelect(0) },
+                    description = "Лента"
+                ) {
+                    Icon(Icons.Rounded.Home, contentDescription = null, tint = Color.White, modifier = Modifier.size(29.dp))
+                }
+                DockItem(
+                    selected = selectedTab == 1,
+                    onClick = { onSelect(1) },
+                    description = "Приложения и игры"
+                ) {
+                    Icon(Icons.Rounded.Dashboard, contentDescription = null, tint = Color.White, modifier = Modifier.size(29.dp))
+                }
+                DockItem(
+                    selected = selectedTab == 2,
+                    onClick = { onSelect(2) },
+                    description = "Коллекции"
+                ) {
+                    Icon(Icons.Rounded.CollectionsBookmark, contentDescription = null, tint = Color.White, modifier = Modifier.size(29.dp))
+                }
+            }
+        }
+
+        Surface(
+            onClick = { onSelect(3) },
+            modifier = Modifier
+                .size(76.dp)
+                .border(BorderStroke(1.dp, DockOutline), CircleShape),
+            shape = CircleShape,
+            color = if (selectedTab == 3) Color(0xFF484848) else SelectedColor,
+            border = BorderStroke(1.dp, DockOutline)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    Icons.Rounded.Person,
+                    contentDescription = "Профиль",
+                    tint = Color.White,
+                    modifier = Modifier.size(31.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DockItem(
+    selected: Boolean,
+    onClick: () -> Unit,
+    description: String,
+    icon: @Composable () -> Unit
+) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier
+            .weight(1f)
+            .height(64.dp),
+        shape = CircleShape,
+        color = if (selected) SelectedColor else Color.Transparent
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            icon()
+        }
+    }
+}
+
+@Composable
+private fun FeedScreen(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -121,7 +207,7 @@ private fun OverviewScreen(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.Top
     ) {
         Text(
-            text = "ECOSYSTEM",
+            text = "ЛЕНТА",
             color = MutedText,
             fontSize = 12.sp,
             letterSpacing = 2.sp,
@@ -155,18 +241,18 @@ private fun OverviewScreen(modifier: Modifier = Modifier) {
                             .background(AccentColor.copy(alpha = 0.16f), CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Rounded.Explore, contentDescription = null, tint = AccentColor)
+                        Icon(Icons.Rounded.Home, contentDescription = null, tint = AccentColor)
                     }
                     Spacer(Modifier.width(12.dp))
                     Column {
                         Text("Добро пожаловать", color = Color.White, fontWeight = FontWeight.SemiBold)
-                        Text("Начнём наполнять пространство", color = MutedText, fontSize = 12.sp)
+                        Text("Твоя личная лента", color = MutedText, fontSize = 12.sp)
                     }
                 }
                 Spacer(Modifier.height(22.dp))
                 Text(
-                    "Это пока фундамент приложения. Разделы будем постепенно превращать в полноценные функции.",
-                    color = Color(0xFFD5D8E0),
+                    "Здесь будут публикации, заметки и обновления твоей экосистемы.",
+                    color = Color(0xFFD5D5D5),
                     fontSize = 14.sp,
                     lineHeight = 21.sp
                 )
@@ -178,9 +264,7 @@ private fun OverviewScreen(modifier: Modifier = Modifier) {
         Spacer(Modifier.height(12.dp))
         SectionCard("Коллекции", "Фильмы, сериалы, книги, игры и находки")
         Spacer(Modifier.height(10.dp))
-        SectionCard("Игры и приложения", "Мини-игры, инструменты и эксперименты")
-        Spacer(Modifier.height(10.dp))
-        SectionCard("Профиль", "Твоё пространство и самовыражение")
+        SectionCard("Приложения и игры", "Мини-игры, инструменты и эксперименты")
     }
 }
 
