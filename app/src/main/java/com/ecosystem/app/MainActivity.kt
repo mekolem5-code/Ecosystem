@@ -316,49 +316,134 @@ private fun EditEcoScreen(
     var bio by remember { mutableStateOf(description) }
     var userStatus by remember { mutableStateOf(status) }
     var showDiscardDialog by remember { mutableStateOf(false) }
+    var showIdentitySheet by remember { mutableStateOf(false) }
     val changed = name != username || userHandle != handle || userPronouns != pronouns ||
         userMbti != mbti || bio != description || userStatus != status
 
+    fun save() = onSave(name.trim().ifBlank { "User" }, userHandle.trim(), userPronouns.trim(),
+        userMbti.trim(), bio.trim(), userStatus.trim().ifBlank { "В сети" })
     fun leave() { if (changed) showDiscardDialog = true else onBack() }
-    BackHandler { leave() }
+    BackHandler { if (showIdentitySheet) showIdentitySheet = false else leave() }
 
-    Column(Modifier.fillMaxSize().background(AppBackground).padding(horizontal = 22.dp)) {
-        Spacer(Modifier.height(30.dp))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Box(Modifier.size(42.dp).clip(CircleShape).clickable { leave() }, contentAlignment = Alignment.Center) {
-                Text("‹", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Light)
-            }
-            Surface(onClick = { onSave(name.trim().ifBlank { "User" }, userHandle.trim(), userPronouns.trim(), userMbti.trim(), bio.trim(), userStatus.trim().ifBlank { "В сети" }) },
-                shape = RoundedCornerShape(50), color = Color.Transparent, border = BorderStroke(1.dp, Color(0xFF777777))) {
-                Box(Modifier.padding(horizontal = 22.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
-                    Text("сохранить", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+    Box(Modifier.fillMaxSize().background(AppBackground)) {
+        Column(Modifier.fillMaxSize().background(AppBackground).padding(horizontal = 22.dp)) {
+            Spacer(Modifier.height(44.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Box(Modifier.size(38.dp).clip(CircleShape).clickable { leave() }, contentAlignment = Alignment.Center) {
+                    Text("‹", color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Light)
                 }
-            }
-        }
-        Spacer(Modifier.height(24.dp))
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ProfileAvatar(avatarUri = avatarUri, context = LocalContext.current, onClick = onAvatarClick)
-                Spacer(Modifier.width(16.dp))
-                Column(Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        InlineProfileField(name, { name = it }, "User", Modifier.weight(1f), 24)
-                        Icon(Icons.Rounded.Edit, null, tint = MutedText, modifier = Modifier.size(17.dp))
+                Surface(onClick = { save() }, shape = RoundedCornerShape(50), color = Color.Transparent,
+                    border = BorderStroke(1.dp, Color(0xFF777777))) {
+                    Box(Modifier.padding(horizontal = 16.dp, vertical = 7.dp), contentAlignment = Alignment.Center) {
+                        Text("сохранить", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                     }
-                    Spacer(Modifier.height(8.dp))
-                    InlineProfileField(userHandle, { userHandle = it }, "@username", Modifier.fillMaxWidth(), 14)
                 }
             }
             Spacer(Modifier.height(22.dp))
-            Text("ДАННЫЕ ПРОФИЛЯ", color = MutedText, fontSize = 10.sp, letterSpacing = 1.5.sp)
-            Spacer(Modifier.height(12.dp))
-            InlineProfileField(userPronouns, { userPronouns = it }, "Местоимения", Modifier.fillMaxWidth(), 15)
-            Spacer(Modifier.height(14.dp))
-            InlineProfileField(userMbti, { userMbti = it }, "MBTI", Modifier.fillMaxWidth(), 15)
-            Spacer(Modifier.height(14.dp))
-            InlineProfileField(bio, { bio = it }, "Описание профиля", Modifier.fillMaxWidth(), 14, multiline = true)
-            Spacer(Modifier.height(14.dp))
-            InlineProfileField(userStatus, { userStatus = it }, "Статус", Modifier.fillMaxWidth(), 14)
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    ProfileAvatar(avatarUri = avatarUri, context = LocalContext.current, onClick = onAvatarClick)
+                    Spacer(Modifier.width(16.dp))
+                    Column(Modifier.weight(1f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            InlineProfileField(name, { name = it }, "User", Modifier.weight(1f), 22)
+                            Icon(Icons.Rounded.Edit, null, tint = MutedText, modifier = Modifier.size(16.dp))
+                        }
+                        Spacer(Modifier.height(7.dp))
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { showIdentitySheet = true }.padding(vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Text(userHandle, color = Color(0xFFB5B5B5), fontSize = 12.sp)
+                            Text("  ·  $userPronouns  ·  $userMbti", color = Color(0xFF929292), fontSize = 11.sp, maxLines = 1)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(22.dp))
+                Text("ОПИСАНИЕ", color = MutedText, fontSize = 10.sp, letterSpacing = 1.5.sp)
+                Spacer(Modifier.height(10.dp))
+                InlineProfileField(bio, { bio = it }, "Описание профиля", Modifier.fillMaxWidth(), 14, multiline = true)
+                Spacer(Modifier.height(14.dp))
+                InlineProfileField(userStatus, { userStatus = it }, "Статус", Modifier.fillMaxWidth(), 14)
+            }
+        }
+
+        if (showIdentitySheet) {
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.48f)).clickable { showIdentitySheet = false })
+            Column(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(0.62f)
+                    .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                    .background(Color(0xFF111111)).border(
+                        width = 1.dp, color = Color(0xFF454545),
+                        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+                    ).padding(horizontal = 20.dp, vertical = 18.dp)
+            ) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column(Modifier.weight(1f)) {
+                        Text("$userHandle · $userPronouns · $userMbti", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                    Surface(onClick = { showIdentitySheet = false }, shape = RoundedCornerShape(50), color = Color.White) {
+                        Box(Modifier.padding(horizontal = 20.dp, vertical = 9.dp)) {
+                            Text("готово", color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(18.dp))
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                    Text(userHandle, color = Color(0xFF888888), fontSize = 12.sp)
+                    Spacer(Modifier.height(7.dp))
+                    InlineProfileField(userHandle, { userHandle = it }, "@ник", Modifier.fillMaxWidth(), 14)
+                    Spacer(Modifier.height(17.dp))
+                    Text("местоимения", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                    Spacer(Modifier.height(9.dp))
+                    val pronounOptions = listOf("he/him", "she/her", "they/them", "any")
+                    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        pronounOptions.chunked(2).forEach { pair ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                pair.forEach { option ->
+                                    val selected = userPronouns == option
+                                    Surface(onClick = { userPronouns = option }, modifier = Modifier.weight(1f),
+                                        shape = RoundedCornerShape(50), color = Color.Black,
+                                        border = BorderStroke(1.dp, if (selected) Color.White else Color(0xFF555555))) {
+                                        Box(Modifier.padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
+                                            Text(option, color = Color.White, fontSize = 12.sp)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Surface(onClick = { if (userPronouns != "другое") userPronouns = "другое" },
+                            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(50), color = Color.Black,
+                            border = BorderStroke(1.dp, if (userPronouns == "другое" || userPronouns !in pronounOptions) Color.White else Color(0xFF555555))) {
+                            Box(Modifier.padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
+                                Text("другое", color = Color.White, fontSize = 12.sp)
+                            }
+                        }
+                    }
+                    if (userPronouns == "другое" || userPronouns !in pronounOptions) {
+                        Spacer(Modifier.height(8.dp))
+                        InlineProfileField(if (userPronouns == "другое") "" else userPronouns,
+                            { userPronouns = it }, "введи местоимения", Modifier.fillMaxWidth(), 13)
+                    }
+                    Spacer(Modifier.height(18.dp))
+                    Text("MBTI", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                    Spacer(Modifier.height(9.dp))
+                    val mbtiOptions = listOf("INTJ", "INTP", "ENTJ", "ENTP", "INFJ", "INFP", "ENFJ", "ENFP",
+                        "ISTJ", "ISFJ", "ESTJ", "ESFJ", "ISTP", "ISFP", "ESTP", "ESFP")
+                    mbtiOptions.chunked(2).forEach { pair ->
+                        Row(Modifier.fillMaxWidth().padding(bottom = 7.dp), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                            pair.forEach { option ->
+                                Surface(onClick = { userMbti = option }, modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(50), color = Color.Black,
+                                    border = BorderStroke(1.dp, if (userMbti == option) Color.White else Color(0xFF555555))) {
+                                    Box(Modifier.padding(vertical = 9.dp), contentAlignment = Alignment.Center) {
+                                        Text(option, color = Color.White, fontSize = 12.sp)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -372,15 +457,13 @@ private fun EditEcoScreen(
                     TextButton(onClick = { showDiscardDialog = false; onBack() }) {
                         Text("не сохранять", color = Color(0xFF9B3434), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     }
-                    TextButton(onClick = {
-                        onSave(name.trim().ifBlank { "User" }, userHandle.trim(), userPronouns.trim(), userMbti.trim(), bio.trim(), userStatus.trim().ifBlank { "В сети" })
-                    }) { Text("сохранить", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp) }
+                    TextButton(onClick = { save() }) {
+                        Text("сохранить", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    }
                 }
             },
-            containerColor = Color(0xFF202020),
-            titleContentColor = Color.White,
-            textContentColor = Color.White,
-            shape = RoundedCornerShape(26.dp)
+            containerColor = Color(0xFF202020), titleContentColor = Color.White,
+            textContentColor = Color.White, shape = RoundedCornerShape(26.dp)
         )
     }
 }
@@ -397,7 +480,8 @@ private fun InlineProfileField(
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier.background(Color(0xFF111111), RoundedCornerShape(13.dp)).padding(horizontal = 12.dp, vertical = 11.dp),
+        modifier = modifier.border(1.dp, Color(0xFF666666), RoundedCornerShape(13.dp))
+            .padding(horizontal = 12.dp, vertical = 11.dp),
         textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = fontSize.sp),
         singleLine = !multiline,
         decorationBox = { inner ->
