@@ -39,7 +39,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -119,8 +118,7 @@ private fun BottomDock(
         Surface(
             modifier = Modifier
                 .weight(1f)
-                .height(76.dp)
-                .border(BorderStroke(1.dp, DockOutline), RoundedCornerShape(50)),
+                .height(76.dp),
             shape = RoundedCornerShape(50),
             color = AppBackground,
             border = BorderStroke(1.dp, DockOutline)
@@ -159,8 +157,7 @@ private fun BottomDock(
         Surface(
             onClick = { onSelect(3) },
             modifier = Modifier
-                .size(76.dp)
-                .border(BorderStroke(1.dp, DockOutline), CircleShape),
+                .size(76.dp),
             shape = CircleShape,
             color = if (selectedTab == 3) Color(0xFF484848) else SelectedColor,
             border = BorderStroke(1.dp, DockOutline)
@@ -187,7 +184,7 @@ private fun DockItem(
     Surface(
         onClick = onClick,
         modifier = Modifier
-            .weight(1f)
+            .width(76.dp)
             .height(64.dp),
         shape = CircleShape,
         color = if (selected) SelectedColor else Color.Transparent
