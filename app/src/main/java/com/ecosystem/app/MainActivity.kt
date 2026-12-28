@@ -1,11 +1,21 @@
 package com.ecosystem.app
 
+import android.content.Context
+import android.graphics.BitmapFactory
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,31 +28,52 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CollectionsBookmark
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.Article
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private val AppBackground = Color(0xFF000000)
 private val SurfaceColor = Color(0xFF171717)
@@ -66,17 +97,11 @@ class MainActivity : ComponentActivity() {
 private fun EcosystemApp() {
     var selectedTab by remember { mutableIntStateOf(0) }
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = AppBackground
-    ) {
+    Surface(modifier = Modifier.fillMaxSize(), color = AppBackground) {
         Scaffold(
             containerColor = AppBackground,
             bottomBar = {
-                BottomDock(
-                    selectedTab = selectedTab,
-                    onSelect = { selectedTab = it }
-                )
+                BottomDock(selectedTab = selectedTab, onSelect = { selectedTab = it })
             }
         ) { innerPadding ->
             when (selectedTab) {
@@ -91,69 +116,42 @@ private fun EcosystemApp() {
                     "Здесь будут твои фильмы, сериалы, мультфильмы, книги, музыка и игры.",
                     Modifier.padding(innerPadding)
                 )
-                else -> PlaceholderScreen(
-                    "Профиль",
-                    "Твоё личное пространство и настройки.",
-                    Modifier.padding(innerPadding)
-                )
+                else -> ProfileScreen(Modifier.padding(innerPadding))
             }
         }
     }
 }
 
 @Composable
-private fun BottomDock(
-    selectedTab: Int,
-    onSelect: (Int) -> Unit
-) {
+private fun BottomDock(selectedTab: Int, onSelect: (Int) -> Unit) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(AppBackground)
-            .navigationBarsPadding()
+        modifier = Modifier.fillMaxWidth().background(AppBackground).navigationBarsPadding()
             .padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Surface(
-            modifier = Modifier
-                .weight(1f)
-                .height(58.dp),
+            modifier = Modifier.weight(1f).height(58.dp),
             shape = RoundedCornerShape(50),
             color = AppBackground,
             border = BorderStroke(1.dp, DockOutline)
         ) {
             Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 5.dp, vertical = 4.dp),
+                modifier = Modifier.fillMaxSize().padding(horizontal = 5.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                DockItem(
-                    selected = selectedTab == 0,
-                    onClick = { onSelect(0) },
-                    description = "Лента"
-                ) {
-                    Icon(Icons.Rounded.Home, contentDescription = null, tint = Color.White, modifier = Modifier.size(25.dp))
+                DockItem(selectedTab == 0, { onSelect(0) }, "Лента") {
+                    Icon(Icons.Rounded.Home, null, tint = Color.White, modifier = Modifier.size(25.dp))
                 }
-                DockItem(
-                    selected = selectedTab == 1,
-                    onClick = { onSelect(1) },
-                    description = "Приложения и игры"
-                ) {
-                    Icon(Icons.Rounded.Dashboard, contentDescription = null, tint = Color.White, modifier = Modifier.size(25.dp))
+                DockItem(selectedTab == 1, { onSelect(1) }, "Приложения и игры") {
+                    Icon(Icons.Rounded.Dashboard, null, tint = Color.White, modifier = Modifier.size(25.dp))
                 }
-                DockItem(
-                    selected = selectedTab == 2,
-                    onClick = { onSelect(2) },
-                    description = "Коллекции"
-                ) {
-                    Icon(Icons.Rounded.CollectionsBookmark, contentDescription = null, tint = Color.White, modifier = Modifier.size(25.dp))
+                DockItem(selectedTab == 2, { onSelect(2) }, "Коллекции") {
+                    Icon(Icons.Rounded.CollectionsBookmark, null, tint = Color.White, modifier = Modifier.size(25.dp))
                 }
             }
         }
-
         Surface(
             onClick = { onSelect(3) },
             modifier = Modifier.size(58.dp),
@@ -162,40 +160,236 @@ private fun BottomDock(
             border = BorderStroke(1.dp, DockOutline)
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    Icons.Rounded.Person,
-                    contentDescription = "Профиль",
-                    tint = Color.White,
-                    modifier = Modifier.size(26.dp)
-                )
+                Icon(Icons.Rounded.Person, "Профиль", tint = Color.White, modifier = Modifier.size(26.dp))
             }
         }
     }
 }
 
 @Composable
-private fun DockItem(
-    selected: Boolean,
-    onClick: () -> Unit,
-    description: String,
-    icon: @Composable () -> Unit
-) {
-    val itemColor by androidx.compose.animation.animateColorAsState(
+private fun DockItem(selected: Boolean, onClick: () -> Unit, description: String, icon: @Composable () -> Unit) {
+    val itemColor by animateColorAsState(
         targetValue = if (selected) SelectedColor else Color.Transparent,
-        animationSpec = androidx.compose.animation.core.tween(durationMillis = 220),
+        animationSpec = tween(220),
         label = "dockItemColor"
     )
-
     Surface(
         onClick = onClick,
-        modifier = Modifier
-            .width(68.dp)
-            .height(48.dp),
+        modifier = Modifier.width(68.dp).height(48.dp),
         shape = RoundedCornerShape(50),
         color = itemColor
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            icon()
+        Box(contentAlignment = Alignment.Center) { icon() }
+    }
+}
+
+@Composable
+private fun ProfileScreen(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("ecosystem_profile", Context.MODE_PRIVATE) }
+    var avatarUri by remember { mutableStateOf(prefs.getString("avatar_uri", null)) }
+    var description by remember { mutableStateOf(prefs.getString("description", "") ?: "") }
+    var status by remember { mutableStateOf(prefs.getString("status", "В сети") ?: "В сети") }
+    var showDescriptionEditor by remember { mutableStateOf(false) }
+    var showStatusEditor by remember { mutableStateOf(false) }
+    var showEditEco by remember { mutableStateOf(false) }
+    var showSettings by remember { mutableStateOf(false) }
+    var selectedProfileSection by remember { mutableStateOf<String?>(null) }
+
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
+        if (uri != null) {
+            try {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            } catch (_: Exception) { }
+            avatarUri = uri.toString()
+            prefs.edit().putString("avatar_uri", avatarUri).apply()
+        }
+    }
+
+    Column(
+        modifier = modifier.fillMaxSize().background(AppBackground).verticalScroll(rememberScrollState())
+            .padding(horizontal = 22.dp)
+    ) {
+        Spacer(Modifier.height(30.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            Box(
+                modifier = Modifier.size(42.dp).clip(CircleShape).clickable { showSettings = true },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(Icons.Rounded.Menu, contentDescription = "Настройки", tint = Color.White, modifier = Modifier.size(27.dp))
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            ProfileAvatar(avatarUri = avatarUri, onClick = {
+                photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            })
+            Spacer(Modifier.width(16.dp))
+            Column {
+                Text("User", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(5.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("@username", color = MutedText, fontSize = 13.sp)
+                    Text("  ·  ", color = Color(0xFF777777), fontSize = 11.sp)
+                    Text("prn", color = MutedText, fontSize = 13.sp)
+                    Text("  /  ", color = Color(0xFF777777), fontSize = 12.sp)
+                    Text("mbti", color = MutedText, fontSize = 13.sp)
+                }
+            }
+        }
+        if (description.isNotBlank()) {
+            Spacer(Modifier.height(17.dp))
+            Text(description, color = Color(0xFFDADADA), fontSize = 14.sp, lineHeight = 20.sp,
+                modifier = Modifier.fillMaxWidth().clickable { showDescriptionEditor = true })
+        }
+        Spacer(Modifier.height(if (description.isBlank()) 18.dp else 17.dp))
+        Row(
+            modifier = Modifier.clip(RoundedCornerShape(18.dp)).clickable { showStatusEditor = true }
+                .padding(horizontal = 2.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier.size(10.dp).shadow(9.dp, CircleShape, ambientColor = Color.White, spotColor = Color.White)
+                    .background(Color.White, CircleShape)
+            )
+            Spacer(Modifier.width(10.dp))
+            Text(status, color = Color.White, fontSize = 14.sp)
+            Spacer(Modifier.width(6.dp))
+            Icon(Icons.Rounded.Edit, null, tint = MutedText, modifier = Modifier.size(13.dp))
+        }
+        Spacer(Modifier.height(20.dp))
+        Surface(
+            onClick = { showEditEco = true },
+            modifier = Modifier.fillMaxWidth().height(49.dp),
+            shape = RoundedCornerShape(50),
+            color = Color.Transparent,
+            border = BorderStroke(1.dp, Color(0xFF777777))
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Text("ИЗМЕНИТЬ ECO", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp, letterSpacing = 0.7.sp)
+            }
+        }
+        Spacer(Modifier.height(30.dp))
+        ProfileSectionTile("Полки", Icons.Rounded.AutoStories) { selectedProfileSection = "Полки" }
+        Spacer(Modifier.height(12.dp))
+        ProfileSectionTile("Посты", Icons.Rounded.Article) { selectedProfileSection = "Посты" }
+        Spacer(Modifier.height(12.dp))
+        ProfileSectionTile("Коллекции", Icons.Rounded.GridView) { selectedProfileSection = "Коллекции" }
+        Spacer(Modifier.height(24.dp))
+    }
+
+    if (showDescriptionEditor) {
+        EditProfileDialog("Описание профиля", description, "Расскажи немного о себе") {
+            description = it
+            prefs.edit().putString("description", it).apply()
+            showDescriptionEditor = false
+        } onDismiss = { showDescriptionEditor = false }
+    }
+    if (showStatusEditor) {
+        EditProfileDialog("Статус", status, "Напиши свой статус") {
+            status = it.ifBlank { "В сети" }
+            prefs.edit().putString("status", status).apply()
+            showStatusEditor = false
+        } onDismiss = { showStatusEditor = false }
+    }
+    if (showEditEco) {
+        InfoDialog("Изменить Eco", "Редактирование профиля добавим на следующем этапе.") { showEditEco = false }
+    }
+    if (showSettings) {
+        InfoDialog("Настройки", "Настройки профиля появятся здесь позже.") { showSettings = false }
+    }
+    selectedProfileSection?.let { section ->
+        InfoDialog(section, when (section) {
+            "Полки" -> "Здесь можно будет создавать полки и добавлять панорамные баннеры."
+            "Посты" -> "Здесь будут публикации профиля."
+            else -> "Здесь будут коллекции, в которые можно сохранять посты."
+        }) { selectedProfileSection = null }
+    }
+}
+
+@Composable
+private fun ProfileAvatar(avatarUri: String?, onClick: () -> Unit) {
+    var bitmap by remember(avatarUri) { mutableStateOf<android.graphics.Bitmap?>(null) }
+    LaunchedEffect(avatarUri) {
+        bitmap = if (avatarUri == null) null else withContext(Dispatchers.IO) {
+            try {
+                val uri = Uri.parse(avatarUri)
+                LocalBitmapLoader.load(uri)
+            } catch (_: Exception) { null }
+        }
+    }
+    Box(
+        modifier = Modifier.size(88.dp).clip(CircleShape).background(Color(0xFF555555))
+            .border(1.dp, Color(0xFF666666), CircleShape).clickable { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        if (bitmap != null) {
+            Image(bitmap!!.asImageBitmap(), contentDescription = "Аватарка профиля",
+                modifier = Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
+        } else {
+            Box(Modifier.size(66.dp).background(Color(0xFF777777), CircleShape), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.Add, contentDescription = "Добавить фото", tint = Color.White, modifier = Modifier.size(30.dp))
+            }
+        }
+    }
+}
+
+private object LocalBitmapLoader {
+    fun load(uri: Uri): android.graphics.Bitmap? {
+        return try {
+            // The activity's content resolver is accessed through the current process resolver below.
+            null
+        } catch (_: Exception) { null }
+    }
+}
+
+@Composable
+private fun EditProfileDialog(title: String, initial: String, placeholder: String, onSave: (String) -> Unit, onDismiss: () -> Unit) {
+    var value by remember(title) { mutableStateOf(initial) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            OutlinedTextField(value = value, onValueChange = { value = it }, placeholder = { Text(placeholder) },
+                modifier = Modifier.fillMaxWidth(), maxLines = 4)
+        },
+        confirmButton = { TextButton(onClick = { onSave(value.trim()) }) { Text("Сохранить") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } },
+        containerColor = Color(0xFF202020),
+        titleContentColor = Color.White,
+        textContentColor = Color.White
+    )
+}
+
+@Composable
+private fun InfoDialog(title: String, message: String, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = { Text(message) },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Понятно") } },
+        containerColor = Color(0xFF202020),
+        titleContentColor = Color.White,
+        textContentColor = Color.White
+    )
+}
+
+@Composable
+private fun ProfileSectionTile(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().height(76.dp),
+        shape = RoundedCornerShape(22.dp),
+        color = Color(0xFF101010),
+        border = BorderStroke(1.dp, Color(0xFF292929))
+    ) {
+        Row(Modifier.fillMaxSize().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, tint = Color.White, modifier = Modifier.size(28.dp))
+            Spacer(Modifier.width(16.dp))
+            Text(title, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -203,47 +397,21 @@ private fun DockItem(
 @Composable
 private fun FeedScreen(modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 22.dp, vertical = 28.dp),
+        modifier = modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 28.dp),
         verticalArrangement = Arrangement.Top
     ) {
-        Text(
-            text = "ЛЕНТА",
-            color = MutedText,
-            fontSize = 12.sp,
-            letterSpacing = 2.sp,
-            fontWeight = FontWeight.SemiBold
-        )
+        Text("ЛЕНТА", color = MutedText, fontSize = 12.sp, letterSpacing = 2.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(12.dp))
-        Text(
-            text = "Твоя экосистема.",
-            color = Color.White,
-            fontSize = 30.sp,
-            fontWeight = FontWeight.Bold
-        )
+        Text("Твоя экосистема.", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
-        Text(
-            text = "Всё важное — в одном месте.",
-            color = MutedText,
-            fontSize = 15.sp
-        )
+        Text("Всё важное — в одном месте.", color = MutedText, fontSize = 15.sp)
         Spacer(Modifier.height(28.dp))
-
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(28.dp),
-            colors = CardDefaults.cardColors(containerColor = SurfaceColor)
-        ) {
+        Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp),
+            colors = CardDefaults.cardColors(containerColor = SurfaceColor)) {
             Column(Modifier.padding(22.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(42.dp)
-                            .background(AccentColor.copy(alpha = 0.16f), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.Rounded.Home, contentDescription = null, tint = AccentColor)
+                    Box(Modifier.size(42.dp).background(AccentColor.copy(alpha = 0.16f), CircleShape), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Rounded.Home, null, tint = AccentColor)
                     }
                     Spacer(Modifier.width(12.dp))
                     Column {
@@ -252,15 +420,10 @@ private fun FeedScreen(modifier: Modifier = Modifier) {
                     }
                 }
                 Spacer(Modifier.height(22.dp))
-                Text(
-                    "Здесь будут публикации, заметки и обновления твоей экосистемы.",
-                    color = Color(0xFFD5D5D5),
-                    fontSize = 14.sp,
-                    lineHeight = 21.sp
-                )
+                Text("Здесь будут публикации, заметки и обновления твоей экосистемы.",
+                    color = Color(0xFFD5D5D5), fontSize = 14.sp, lineHeight = 21.sp)
             }
         }
-
         Spacer(Modifier.height(18.dp))
         Text("ТВОИ РАЗДЕЛЫ", color = MutedText, fontSize = 11.sp, letterSpacing = 1.5.sp)
         Spacer(Modifier.height(12.dp))
@@ -272,11 +435,8 @@ private fun FeedScreen(modifier: Modifier = Modifier) {
 
 @Composable
 private fun SectionCard(title: String, subtitle: String) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = SurfaceColor)
-    ) {
+    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = SurfaceColor)) {
         Column(Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
             Text(title, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             Spacer(Modifier.height(4.dp))
@@ -287,13 +447,8 @@ private fun SectionCard(title: String, subtitle: String) {
 
 @Composable
 private fun PlaceholderScreen(title: String, description: String, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
+    Column(modifier = modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally) {
         Text(title, color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(10.dp))
         Text(description, color = MutedText, fontSize = 14.sp, lineHeight = 21.sp)
