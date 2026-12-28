@@ -190,9 +190,7 @@ private fun ProfileScreen(modifier: Modifier = Modifier) {
     var avatarUri by remember { mutableStateOf(prefs.getString("avatar_uri", null)) }
     var description by remember { mutableStateOf(prefs.getString("description", "") ?: "") }
     var status by remember { mutableStateOf(prefs.getString("status", "В сети") ?: "В сети") }
-    var showDescriptionEditor by remember { mutableStateOf(false) }
-    var showStatusEditor by remember { mutableStateOf(false) }
-    var showEditEco by remember { mutableStateOf(false) }
+        var showEditEco by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     var selectedProfileSection by remember { mutableStateOf<String?>(null) }
 
@@ -213,13 +211,13 @@ private fun ProfileScreen(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxSize().background(AppBackground).verticalScroll(rememberScrollState())
             .padding(horizontal = 22.dp)
     ) {
-        Spacer(Modifier.height(30.dp))
+        Spacer(Modifier.height(24.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             Box(
-                modifier = Modifier.size(42.dp).clip(CircleShape).clickable { showSettings = true },
+                modifier = Modifier.size(38.dp).clip(CircleShape).clickable { showSettings = true },
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Rounded.Menu, contentDescription = "Настройки", tint = Color.White, modifier = Modifier.size(27.dp))
+                Icon(Icons.Rounded.Menu, contentDescription = "Настройки", tint = Color.White, modifier = Modifier.size(23.dp))
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -232,11 +230,11 @@ private fun ProfileScreen(modifier: Modifier = Modifier) {
                 Text("User", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(5.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("@username", color = MutedText, fontSize = 13.sp)
+                    Text("@username", color = Color.White, fontSize = 14.sp)
                     Text("  ·  ", color = Color(0xFF777777), fontSize = 11.sp)
-                    Text("prn", color = MutedText, fontSize = 13.sp)
+                    Text("prn", color = Color.White, fontSize = 14.sp)
                     Text("  /  ", color = Color(0xFF777777), fontSize = 12.sp)
-                    Text("mbti", color = MutedText, fontSize = 13.sp)
+                    Text("mbti", color = Color.White, fontSize = 14.sp)
                 }
             }
         }
@@ -244,77 +242,50 @@ private fun ProfileScreen(modifier: Modifier = Modifier) {
         if (description.isNotBlank()) {
             Text(description, color = Color(0xFFDADADA), fontSize = 14.sp, lineHeight = 20.sp,
                 modifier = Modifier.fillMaxWidth().clickable { showDescriptionEditor = true })
-        } else {
-            Text("Добавить описание", color = MutedText, fontSize = 14.sp,
-                modifier = Modifier.clickable { showDescriptionEditor = true }.padding(vertical = 2.dp))
         }
         Spacer(Modifier.height(18.dp))
         Row(
-            modifier = Modifier.clip(RoundedCornerShape(18.dp)).clickable { showStatusEditor = true }
-                .padding(horizontal = 2.dp, vertical = 5.dp),
+            modifier = Modifier.clip(RoundedCornerShape(18.dp)).padding(horizontal = 2.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
-                modifier = Modifier.size(10.dp).shadow(9.dp, CircleShape, ambientColor = Color.White, spotColor = Color.White)
+                modifier = Modifier.size(7.dp).shadow(14.dp, CircleShape, ambientColor = Color.White, spotColor = Color.White)
                     .background(Color.White, CircleShape)
             )
             Spacer(Modifier.width(10.dp))
             Text(status, color = Color.White, fontSize = 14.sp)
-            Spacer(Modifier.width(6.dp))
-            Icon(Icons.Rounded.Edit, null, tint = MutedText, modifier = Modifier.size(13.dp))
         }
         Spacer(Modifier.height(20.dp))
         Surface(
             onClick = { showEditEco = true },
-            modifier = Modifier.fillMaxWidth().height(49.dp),
+            modifier = Modifier.fillMaxWidth().height(44.dp),
             shape = RoundedCornerShape(50),
             color = Color.Transparent,
             border = BorderStroke(1.dp, Color(0xFF777777))
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Text("ИЗМЕНИТЬ ECO", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp, letterSpacing = 0.7.sp)
+                Text("изменить eco", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             }
         }
-        Spacer(Modifier.height(30.dp))
-        ProfileSectionTile("Полки", Icons.Rounded.AutoStories) { selectedProfileSection = "Полки" }
-        Spacer(Modifier.height(12.dp))
-        ProfileSectionTile("Посты", Icons.Rounded.Article) { selectedProfileSection = "Посты" }
-        Spacer(Modifier.height(12.dp))
-        ProfileSectionTile("Коллекции", Icons.Rounded.GridView) { selectedProfileSection = "Коллекции" }
+        Spacer(Modifier.height(24.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            ProfileSectionTile("Полки", Icons.Rounded.AutoStories, Modifier.weight(1f)) { selectedProfileSection = "Полки" }
+            ProfileSectionTile("Посты", Icons.Rounded.Article, Modifier.weight(1f)) { selectedProfileSection = "Посты" }
+            ProfileSectionTile("Коллекции", Icons.Rounded.GridView, Modifier.weight(1f)) { selectedProfileSection = "Коллекции" }
+        }
         Spacer(Modifier.height(24.dp))
     }
 
-    if (showDescriptionEditor) {
-        EditProfileDialog(
-            title = "Описание профиля",
-            initial = description,
-            placeholder = "Расскажи немного о себе",
-            onSave = { value ->
-                description = value
-                prefs.edit().putString("description", value).apply()
-                showDescriptionEditor = false
-            },
-            onDismiss = { showDescriptionEditor = false }
-        )
-    }
-    if (showStatusEditor) {
-        EditProfileDialog(
-            title = "Статус",
-            initial = status,
-            placeholder = "Напиши свой статус",
-            onSave = { value ->
-                status = value.ifBlank { "В сети" }
-                prefs.edit().putString("status", status).apply()
-                showStatusEditor = false
-            },
-            onDismiss = { showStatusEditor = false }
-        )
-    }
     if (showEditEco) {
         InfoDialog("Изменить Eco", "Редактирование профиля добавим на следующем этапе.") { showEditEco = false }
     }
     if (showSettings) {
-        InfoDialog("Настройки", "Настройки профиля появятся здесь позже.") { showSettings = false }
+        ProfileSettingsDialog(description, status, { newDescription, newStatus ->
+            description = newDescription
+            status = newStatus.ifBlank { "В сети" }
+            prefs.edit().putString("description", description).putString("status", status).apply()
+            showSettings = false
+        }, { showSettings = false })
     }
     selectedProfileSection?.let { section ->
         InfoDialog(section, when (section) {
@@ -337,7 +308,7 @@ private fun ProfileAvatar(avatarUri: String?, context: Context, onClick: () -> U
         }
     }
     Box(
-        modifier = Modifier.size(88.dp).clip(CircleShape).background(Color(0xFF555555))
+        modifier = Modifier.size(78.dp).clip(CircleShape).background(Color(0xFF555555))
             .border(1.dp, Color(0xFF666666), CircleShape).clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {
@@ -345,7 +316,7 @@ private fun ProfileAvatar(avatarUri: String?, context: Context, onClick: () -> U
             Image(bitmap!!.asImageBitmap(), contentDescription = "Аватарка профиля",
                 modifier = Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
         } else {
-            Box(Modifier.size(66.dp).background(Color(0xFF777777), CircleShape), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(58.dp).background(Color(0xFF777777), CircleShape), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.Add, contentDescription = "Добавить фото", tint = Color.White, modifier = Modifier.size(30.dp))
             }
         }
@@ -379,6 +350,26 @@ private fun EditProfileDialog(title: String, initial: String, placeholder: Strin
 }
 
 @Composable
+private fun ProfileSettingsDialog(initialDescription: String, initialStatus: String, onSave: (String, String) -> Unit, onDismiss: () -> Unit) {
+    var description by remember { mutableStateOf(initialDescription) }
+    var status by remember { mutableStateOf(initialStatus) }
+    AlertDialog(onDismissRequest = onDismiss, title = { Text("Настройки профиля") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("Описание", color = Color.White, fontSize = 13.sp)
+                OutlinedTextField(value = description, onValueChange = { description = it },
+                    placeholder = { Text("Расскажи немного о себе") }, modifier = Modifier.fillMaxWidth(), maxLines = 3)
+                Text("Статус", color = Color.White, fontSize = 13.sp)
+                OutlinedTextField(value = status, onValueChange = { status = it },
+                    placeholder = { Text("В сети") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+            }
+        },
+        confirmButton = { TextButton(onClick = { onSave(description.trim(), status.trim()) }) { Text("Сохранить") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } },
+        containerColor = Color(0xFF202020), titleContentColor = Color.White, textContentColor = Color.White)
+}
+
+@Composable
 private fun InfoDialog(title: String, message: String, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -392,18 +383,14 @@ private fun InfoDialog(title: String, message: String, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun ProfileSectionTile(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth().height(76.dp),
-        shape = RoundedCornerShape(22.dp),
-        color = Color(0xFF101010),
-        border = BorderStroke(1.dp, Color(0xFF292929))
-    ) {
-        Row(Modifier.fillMaxSize().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = Color.White, modifier = Modifier.size(28.dp))
-            Spacer(Modifier.width(16.dp))
-            Text(title, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+private fun ProfileSectionTile(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Surface(onClick = onClick, modifier = modifier.height(72.dp), shape = RoundedCornerShape(20.dp),
+        color = Color(0xFF101010), border = BorderStroke(1.dp, Color(0xFF292929))) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 4.dp, vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Icon(icon, null, tint = Color.White, modifier = Modifier.size(23.dp))
+            Spacer(Modifier.height(5.dp))
+            Text(title, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
     }
 }
