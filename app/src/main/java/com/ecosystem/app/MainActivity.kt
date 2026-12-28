@@ -240,12 +240,15 @@ private fun ProfileScreen(modifier: Modifier = Modifier) {
                 }
             }
         }
+        Spacer(Modifier.height(17.dp))
         if (description.isNotBlank()) {
-            Spacer(Modifier.height(17.dp))
             Text(description, color = Color(0xFFDADADA), fontSize = 14.sp, lineHeight = 20.sp,
                 modifier = Modifier.fillMaxWidth().clickable { showDescriptionEditor = true })
+        } else {
+            Text("Добавить описание", color = MutedText, fontSize = 14.sp,
+                modifier = Modifier.clickable { showDescriptionEditor = true }.padding(vertical = 2.dp))
         }
-        Spacer(Modifier.height(if (description.isBlank()) 18.dp else 17.dp))
+        Spacer(Modifier.height(18.dp))
         Row(
             modifier = Modifier.clip(RoundedCornerShape(18.dp)).clickable { showStatusEditor = true }
                 .padding(horizontal = 2.dp, vertical = 5.dp),
