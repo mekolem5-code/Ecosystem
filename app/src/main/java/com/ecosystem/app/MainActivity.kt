@@ -241,7 +241,7 @@ private fun ProfileScreen(modifier: Modifier = Modifier) {
         Spacer(Modifier.height(17.dp))
         if (description.isNotBlank()) {
             Text(description, color = Color(0xFFDADADA), fontSize = 14.sp, lineHeight = 20.sp,
-                modifier = Modifier.fillMaxWidth().clickable { showDescriptionEditor = true })
+                modifier = Modifier.fillMaxWidth())
         }
         Spacer(Modifier.height(18.dp))
         Row(
