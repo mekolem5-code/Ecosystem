@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.PickVisualMediaRequest
@@ -13,6 +14,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -188,23 +190,51 @@ private fun ProfileScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("ecosystem_profile", Context.MODE_PRIVATE) }
     var avatarUri by remember { mutableStateOf(prefs.getString("avatar_uri", null)) }
+    var username by remember { mutableStateOf(prefs.getString("display_name", "User") ?: "User") }
+    var handle by remember { mutableStateOf(prefs.getString("handle", "@username") ?: "@username") }
+    var pronouns by remember { mutableStateOf(prefs.getString("pronouns", "prn") ?: "prn") }
+    var mbti by remember { mutableStateOf(prefs.getString("mbti", "mbti") ?: "mbti") }
     var description by remember { mutableStateOf(prefs.getString("description", "") ?: "") }
     var status by remember { mutableStateOf(prefs.getString("status", "В сети") ?: "В сети") }
-        var showEditEco by remember { mutableStateOf(false) }
+    var showEditEco by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     var selectedProfileSection by remember { mutableIntStateOf(0) }
 
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
         if (uri != null) {
             try {
-                context.contentResolver.takePersistableUriPermission(
-                    uri,
-                    android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
-                )
+                context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
             } catch (_: Exception) { }
             avatarUri = uri.toString()
             prefs.edit().putString("avatar_uri", avatarUri).apply()
         }
+    }
+
+    if (showEditEco) {
+        EditEcoScreen(
+            avatarUri = avatarUri,
+            username = username,
+            handle = handle,
+            pronouns = pronouns,
+            mbti = mbti,
+            description = description,
+            status = status,
+            onAvatarClick = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+            onBack = { showEditEco = false },
+            onSave = { newName, newHandle, newPronouns, newMbti, newDescription, newStatus ->
+                username = newName
+                handle = newHandle
+                pronouns = newPronouns
+                mbti = newMbti
+                description = newDescription
+                status = newStatus
+                prefs.edit().putString("display_name", username).putString("handle", handle)
+                    .putString("pronouns", pronouns).putString("mbti", mbti)
+                    .putString("description", description).putString("status", status).apply()
+                showEditEco = false
+            }
+        )
+        return
     }
 
     Column(
@@ -213,10 +243,7 @@ private fun ProfileScreen(modifier: Modifier = Modifier) {
     ) {
         Spacer(Modifier.height(24.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            Box(
-                modifier = Modifier.size(38.dp).clip(CircleShape).clickable { showSettings = true },
-                contentAlignment = Alignment.Center
-            ) {
+            Box(modifier = Modifier.size(38.dp).clip(CircleShape).clickable { showSettings = true }, contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.Menu, contentDescription = "Настройки", tint = Color.White, modifier = Modifier.size(23.dp))
             }
         }
@@ -227,45 +254,30 @@ private fun ProfileScreen(modifier: Modifier = Modifier) {
             })
             Spacer(Modifier.width(16.dp))
             Column {
-                Text("User", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                Text(username, color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(5.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("@username", color = Color.White, fontSize = 14.sp)
+                    Text(handle, color = Color.White, fontSize = 14.sp)
                     Text("  ·  ", color = Color(0xFF777777), fontSize = 11.sp)
-                    Text("prn", color = Color.White, fontSize = 14.sp)
+                    Text(pronouns, color = Color.White, fontSize = 14.sp)
                     Text("  /  ", color = Color(0xFF777777), fontSize = 12.sp)
-                    Text("mbti", color = Color.White, fontSize = 14.sp)
+                    Text(mbti, color = Color.White, fontSize = 14.sp)
                 }
             }
         }
         Spacer(Modifier.height(17.dp))
-        if (description.isNotBlank()) {
-            Text(description, color = Color(0xFFDADADA), fontSize = 14.sp, lineHeight = 20.sp,
-                modifier = Modifier.fillMaxWidth())
-        }
+        if (description.isNotBlank()) Text(description, color = Color(0xFFDADADA), fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(18.dp))
-        Row(
-            modifier = Modifier.clip(RoundedCornerShape(18.dp)).padding(horizontal = 2.dp, vertical = 5.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier.size(7.dp).shadow(14.dp, CircleShape, ambientColor = Color.White, spotColor = Color.White)
-                    .background(Color.White, CircleShape)
-            )
+        Row(modifier = Modifier.clip(RoundedCornerShape(18.dp)).padding(horizontal = 2.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Box(modifier = Modifier.size(7.dp).shadow(14.dp, CircleShape, ambientColor = Color.White, spotColor = Color.White).background(Color.White, CircleShape))
             Spacer(Modifier.width(10.dp))
             Text(status, color = Color.White, fontSize = 14.sp)
         }
         Spacer(Modifier.height(20.dp))
-        Surface(
-            onClick = { showEditEco = true },
-            modifier = Modifier.fillMaxWidth().height(44.dp),
-            shape = RoundedCornerShape(50),
-            color = Color.Transparent,
-            border = BorderStroke(1.dp, Color(0xFF777777))
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Text("изменить eco", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-            }
+        Surface(onClick = { showEditEco = true }, modifier = Modifier.fillMaxWidth().height(44.dp),
+            shape = RoundedCornerShape(50), color = Color.Transparent, border = BorderStroke(1.dp, Color(0xFF777777))) {
+            Box(contentAlignment = Alignment.Center) { Text("изменить eco", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
         }
         Spacer(Modifier.height(24.dp))
         ProfileSectionSwitcher(selectedSection = selectedProfileSection, onSelect = { selectedProfileSection = it })
@@ -274,9 +286,6 @@ private fun ProfileScreen(modifier: Modifier = Modifier) {
         Spacer(Modifier.height(24.dp))
     }
 
-    if (showEditEco) {
-        InfoDialog("Изменить Eco", "Редактирование профиля добавим на следующем этапе.") { showEditEco = false }
-    }
     if (showSettings) {
         ProfileSettingsDialog(description, status, { newDescription, newStatus ->
             description = newDescription
@@ -285,6 +294,119 @@ private fun ProfileScreen(modifier: Modifier = Modifier) {
             showSettings = false
         }, { showSettings = false })
     }
+}
+
+@Composable
+private fun EditEcoScreen(
+    avatarUri: String?,
+    username: String,
+    handle: String,
+    pronouns: String,
+    mbti: String,
+    description: String,
+    status: String,
+    onAvatarClick: () -> Unit,
+    onBack: () -> Unit,
+    onSave: (String, String, String, String, String, String) -> Unit
+) {
+    var name by remember { mutableStateOf(username) }
+    var userHandle by remember { mutableStateOf(handle) }
+    var userPronouns by remember { mutableStateOf(pronouns) }
+    var userMbti by remember { mutableStateOf(mbti) }
+    var bio by remember { mutableStateOf(description) }
+    var userStatus by remember { mutableStateOf(status) }
+    var showDiscardDialog by remember { mutableStateOf(false) }
+    val changed = name != username || userHandle != handle || userPronouns != pronouns ||
+        userMbti != mbti || bio != description || userStatus != status
+
+    fun leave() { if (changed) showDiscardDialog = true else onBack() }
+    BackHandler { leave() }
+
+    Column(Modifier.fillMaxSize().background(AppBackground).padding(horizontal = 22.dp)) {
+        Spacer(Modifier.height(30.dp))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Box(Modifier.size(42.dp).clip(CircleShape).clickable { leave() }, contentAlignment = Alignment.Center) {
+                Text("‹", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Light)
+            }
+            Surface(onClick = { onSave(name.trim().ifBlank { "User" }, userHandle.trim(), userPronouns.trim(), userMbti.trim(), bio.trim(), userStatus.trim().ifBlank { "В сети" }) },
+                shape = RoundedCornerShape(50), color = Color.Transparent, border = BorderStroke(1.dp, Color(0xFF777777))) {
+                Box(Modifier.padding(horizontal = 22.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
+                    Text("сохранить", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                }
+            }
+        }
+        Spacer(Modifier.height(24.dp))
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ProfileAvatar(avatarUri = avatarUri, context = LocalContext.current, onClick = onAvatarClick)
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        InlineProfileField(name, { name = it }, "User", Modifier.weight(1f), 24)
+                        Icon(Icons.Rounded.Edit, null, tint = MutedText, modifier = Modifier.size(17.dp))
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    InlineProfileField(userHandle, { userHandle = it }, "@username", Modifier.fillMaxWidth(), 14)
+                }
+            }
+            Spacer(Modifier.height(22.dp))
+            Text("ДАННЫЕ ПРОФИЛЯ", color = MutedText, fontSize = 10.sp, letterSpacing = 1.5.sp)
+            Spacer(Modifier.height(12.dp))
+            InlineProfileField(userPronouns, { userPronouns = it }, "Местоимения", Modifier.fillMaxWidth(), 15)
+            Spacer(Modifier.height(14.dp))
+            InlineProfileField(userMbti, { userMbti = it }, "MBTI", Modifier.fillMaxWidth(), 15)
+            Spacer(Modifier.height(14.dp))
+            InlineProfileField(bio, { bio = it }, "Описание профиля", Modifier.fillMaxWidth(), 14, multiline = true)
+            Spacer(Modifier.height(14.dp))
+            InlineProfileField(userStatus, { userStatus = it }, "Статус", Modifier.fillMaxWidth(), 14)
+        }
+    }
+
+    if (showDiscardDialog) {
+        AlertDialog(
+            onDismissRequest = { showDiscardDialog = false },
+            title = { Text("сохранить изменения?", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp) },
+            text = { Text("твои правки ещё не сохранены", color = Color(0xFF999999), fontSize = 13.sp) },
+            confirmButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = { showDiscardDialog = false; onBack() }) {
+                        Text("не сохранять", color = Color(0xFF9B3434), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    }
+                    TextButton(onClick = {
+                        onSave(name.trim().ifBlank { "User" }, userHandle.trim(), userPronouns.trim(), userMbti.trim(), bio.trim(), userStatus.trim().ifBlank { "В сети" })
+                    }) { Text("сохранить", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp) }
+                }
+            },
+            containerColor = Color(0xFF202020),
+            titleContentColor = Color.White,
+            textContentColor = Color.White,
+            shape = RoundedCornerShape(26.dp)
+        )
+    }
+}
+
+@Composable
+private fun InlineProfileField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier,
+    fontSize: Int = 14,
+    multiline: Boolean = false
+) {
+    BasicTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier.background(Color(0xFF111111), RoundedCornerShape(13.dp)).padding(horizontal = 12.dp, vertical = 11.dp),
+        textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = fontSize.sp),
+        singleLine = !multiline,
+        decorationBox = { inner ->
+            Box {
+                if (value.isEmpty()) Text(placeholder, color = Color(0xFF777777), fontSize = fontSize.sp)
+                inner()
+            }
+        }
+    )
 }
 
 @Composable
