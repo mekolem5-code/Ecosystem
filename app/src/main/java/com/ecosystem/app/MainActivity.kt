@@ -192,7 +192,7 @@ private fun ProfileScreen(modifier: Modifier = Modifier) {
     var status by remember { mutableStateOf(prefs.getString("status", "В сети") ?: "В сети") }
         var showEditEco by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
-    var selectedProfileSection by remember { mutableStateOf<String?>(null) }
+    var selectedProfileSection by remember { mutableIntStateOf(0) }
 
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
         if (uri != null) {
@@ -268,11 +268,9 @@ private fun ProfileScreen(modifier: Modifier = Modifier) {
             }
         }
         Spacer(Modifier.height(24.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            ProfileSectionTile("Полки", Icons.Rounded.AutoStories, Modifier.weight(1f)) { selectedProfileSection = "Полки" }
-            ProfileSectionTile("Посты", Icons.Rounded.Article, Modifier.weight(1f)) { selectedProfileSection = "Посты" }
-            ProfileSectionTile("Коллекции", Icons.Rounded.GridView, Modifier.weight(1f)) { selectedProfileSection = "Коллекции" }
-        }
+        ProfileSectionSwitcher(selectedSection = selectedProfileSection, onSelect = { selectedProfileSection = it })
+        Spacer(Modifier.height(18.dp))
+        ProfileSectionContent(selectedSection = selectedProfileSection)
         Spacer(Modifier.height(24.dp))
     }
 
@@ -286,13 +284,6 @@ private fun ProfileScreen(modifier: Modifier = Modifier) {
             prefs.edit().putString("description", description).putString("status", status).apply()
             showSettings = false
         }, { showSettings = false })
-    }
-    selectedProfileSection?.let { section ->
-        InfoDialog(section, when (section) {
-            "Полки" -> "Здесь можно будет создавать полки и добавлять панорамные баннеры."
-            "Посты" -> "Здесь будут публикации профиля."
-            else -> "Здесь будут коллекции, в которые можно сохранять посты."
-        }) { selectedProfileSection = null }
     }
 }
 
@@ -383,15 +374,79 @@ private fun InfoDialog(title: String, message: String, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun ProfileSectionTile(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Surface(onClick = onClick, modifier = modifier.height(72.dp), shape = RoundedCornerShape(20.dp),
-        color = Color(0xFF101010), border = BorderStroke(1.dp, Color(0xFF292929))) {
-        Column(Modifier.fillMaxSize().padding(horizontal = 4.dp, vertical = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Icon(icon, null, tint = Color.White, modifier = Modifier.size(23.dp))
-            Spacer(Modifier.height(5.dp))
-            Text(title, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+private fun ProfileSectionSwitcher(selectedSection: Int, onSelect: (Int) -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().height(44.dp),
+        shape = RoundedCornerShape(50),
+        color = Color.Transparent,
+        border = BorderStroke(1.dp, Color(0xFF777777))
+    ) {
+        Row(
+            modifier = Modifier.fillMaxSize().padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            ProfileSectionIcon(0, selectedSection == 0, Icons.Rounded.AutoStories, "Полки", onSelect, Modifier.weight(1f))
+            ProfileSectionIcon(1, selectedSection == 1, Icons.Rounded.Article, "Посты", onSelect, Modifier.weight(1f))
+            ProfileSectionIcon(2, selectedSection == 2, Icons.Rounded.GridView, "Коллекции", onSelect, Modifier.weight(1f))
         }
+    }
+}
+
+@Composable
+private fun ProfileSectionIcon(
+    index: Int,
+    selected: Boolean,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    description: String,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val background by animateColorAsState(
+        targetValue = if (selected) Color(0xFF303030) else Color.Transparent,
+        animationSpec = tween(180),
+        label = "profileSectionSelection"
+    )
+    Surface(
+        onClick = { onSelect(index) },
+        modifier = modifier.fillMaxSize(),
+        shape = RoundedCornerShape(50),
+        color = background
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = description, tint = Color.White, modifier = Modifier.size(23.dp))
+        }
+    }
+}
+
+@Composable
+private fun ProfileSectionContent(selectedSection: Int) {
+    when (selectedSection) {
+        0 -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("ПОЛКИ", color = MutedText, fontSize = 10.sp, letterSpacing = 1.5.sp)
+            ProfileEmptyContent("Панорамные баннеры твоих полок будут здесь.")
+        }
+        1 -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("ПОСТЫ", color = MutedText, fontSize = 10.sp, letterSpacing = 1.5.sp)
+            ProfileEmptyContent("Твои посты будут отображаться здесь отдельными карточками.")
+        }
+        else -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("КОЛЛЕКЦИИ", color = MutedText, fontSize = 10.sp, letterSpacing = 1.5.sp)
+            ProfileEmptyContent("Раздел коллекций пока в разработке.")
+        }
+    }
+}
+
+@Composable
+private fun ProfileEmptyContent(message: String) {
+    Box(
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
+            .background(Color(0xFF101010))
+            .border(1.dp, Color(0xFF292929), RoundedCornerShape(22.dp))
+            .padding(horizontal = 18.dp, vertical = 24.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(message, color = Color(0xFF888888), fontSize = 13.sp, lineHeight = 19.sp)
     }
 }
 
