@@ -128,7 +128,7 @@ private fun EcosystemApp() {
 @Composable
 private fun BottomDock(selectedTab: Int, onSelect: (Int) -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().background(AppBackground).navigationBarsPadding()
+        modifier = Modifier.fillMaxWidth().navigationBarsPadding()
             .padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -403,8 +403,8 @@ private fun EditEcoScreen(
                                 pair.forEach { option ->
                                     val selected = userPronouns == option
                                     Surface(onClick = { userPronouns = option }, modifier = Modifier.weight(1f),
-                                        shape = RoundedCornerShape(50), color = Color(0xFF292929),
-                                        border = BorderStroke(1.dp, if (selected) Color.White else Color(0xFF606060))) {
+                                        shape = RoundedCornerShape(50), color = Color(0xFF383838),
+                                        border = BorderStroke(1.dp, if (selected) Color.White else Color(0xFF686868))) {
                                         Box(Modifier.padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
                                             Text(option, color = Color.White, fontSize = 12.sp)
                                         }
@@ -413,8 +413,8 @@ private fun EditEcoScreen(
                             }
                         }
                         Surface(onClick = { if (userPronouns != "другое") userPronouns = "другое" },
-                            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(50), color = Color(0xFF292929),
-                            border = BorderStroke(1.dp, if (userPronouns == "другое" || userPronouns !in pronounOptions) Color.White else Color(0xFF606060))) {
+                            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(50), color = Color(0xFF383838),
+                            border = BorderStroke(1.dp, if (userPronouns == "другое" || userPronouns !in pronounOptions) Color.White else Color(0xFF686868))) {
                             Box(Modifier.padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
                                 Text("другое", color = Color.White, fontSize = 12.sp)
                             }
@@ -434,8 +434,8 @@ private fun EditEcoScreen(
                         Row(Modifier.fillMaxWidth().padding(bottom = 7.dp), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                             pair.forEach { option ->
                                 Surface(onClick = { userMbti = option }, modifier = Modifier.weight(1f),
-                                    shape = RoundedCornerShape(50), color = Color(0xFF292929),
-                                    border = BorderStroke(1.dp, if (userMbti == option) Color.White else Color(0xFF606060))) {
+                                    shape = RoundedCornerShape(50), color = Color(0xFF383838),
+                                    border = BorderStroke(1.dp, if (userMbti == option) Color.White else Color(0xFF686868))) {
                                     Box(Modifier.padding(vertical = 9.dp), contentAlignment = Alignment.Center) {
                                         Text(option, color = Color.White, fontSize = 12.sp)
                                     }
@@ -443,6 +443,7 @@ private fun EditEcoScreen(
                             }
                         }
                     }
+                    Spacer(Modifier.height(88.dp))
                 }
             }
         }
