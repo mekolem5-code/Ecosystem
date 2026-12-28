@@ -111,14 +111,14 @@ private fun BottomDock(
             .fillMaxWidth()
             .background(AppBackground)
             .navigationBarsPadding()
-            .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Surface(
             modifier = Modifier
                 .weight(1f)
-                .height(76.dp),
+                .height(58.dp),
             shape = RoundedCornerShape(50),
             color = AppBackground,
             border = BorderStroke(1.dp, DockOutline)
@@ -126,7 +126,7 @@ private fun BottomDock(
             Row(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(5.dp),
+                    .padding(horizontal = 5.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -135,29 +135,28 @@ private fun BottomDock(
                     onClick = { onSelect(0) },
                     description = "Лента"
                 ) {
-                    Icon(Icons.Rounded.Home, contentDescription = null, tint = Color.White, modifier = Modifier.size(29.dp))
+                    Icon(Icons.Rounded.Home, contentDescription = null, tint = Color.White, modifier = Modifier.size(25.dp))
                 }
                 DockItem(
                     selected = selectedTab == 1,
                     onClick = { onSelect(1) },
                     description = "Приложения и игры"
                 ) {
-                    Icon(Icons.Rounded.Dashboard, contentDescription = null, tint = Color.White, modifier = Modifier.size(29.dp))
+                    Icon(Icons.Rounded.Dashboard, contentDescription = null, tint = Color.White, modifier = Modifier.size(25.dp))
                 }
                 DockItem(
                     selected = selectedTab == 2,
                     onClick = { onSelect(2) },
                     description = "Коллекции"
                 ) {
-                    Icon(Icons.Rounded.CollectionsBookmark, contentDescription = null, tint = Color.White, modifier = Modifier.size(29.dp))
+                    Icon(Icons.Rounded.CollectionsBookmark, contentDescription = null, tint = Color.White, modifier = Modifier.size(25.dp))
                 }
             }
         }
 
         Surface(
             onClick = { onSelect(3) },
-            modifier = Modifier
-                .size(76.dp),
+            modifier = Modifier.size(58.dp),
             shape = CircleShape,
             color = if (selectedTab == 3) Color(0xFF484848) else SelectedColor,
             border = BorderStroke(1.dp, DockOutline)
@@ -167,7 +166,7 @@ private fun BottomDock(
                     Icons.Rounded.Person,
                     contentDescription = "Профиль",
                     tint = Color.White,
-                    modifier = Modifier.size(31.dp)
+                    modifier = Modifier.size(26.dp)
                 )
             }
         }
@@ -181,13 +180,19 @@ private fun DockItem(
     description: String,
     icon: @Composable () -> Unit
 ) {
+    val itemColor by androidx.compose.animation.animateColorAsState(
+        targetValue = if (selected) SelectedColor else Color.Transparent,
+        animationSpec = androidx.compose.animation.core.tween(durationMillis = 220),
+        label = "dockItemColor"
+    )
+
     Surface(
         onClick = onClick,
         modifier = Modifier
-            .width(76.dp)
-            .height(64.dp),
-        shape = CircleShape,
-        color = if (selected) SelectedColor else Color.Transparent
+            .weight(1f)
+            .height(48.dp),
+        shape = RoundedCornerShape(50),
+        color = itemColor
     ) {
         Box(contentAlignment = Alignment.Center) {
             icon()
