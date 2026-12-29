@@ -13,6 +13,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.matchParentSize
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.background
@@ -55,6 +58,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -191,6 +195,8 @@ private fun ProfileScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("ecosystem_profile", Context.MODE_PRIVATE) }
     var avatarUri by remember { mutableStateOf(prefs.getString("avatar_uri", null)) }
+    var wallpaperUri by remember { mutableStateOf(prefs.getString("wallpaper_uri", null)) }
+    var themeColor by remember { mutableIntStateOf(prefs.getInt("theme_color", Color(0xFF477BC4).toArgb())) }
     var username by remember { mutableStateOf(prefs.getString("display_name", "User") ?: "User") }
     var handle by remember { mutableStateOf(prefs.getString("handle", "@username") ?: "@username") }
     var pronouns by remember { mutableStateOf(prefs.getString("pronouns", "prn") ?: "prn") }
@@ -200,6 +206,14 @@ private fun ProfileScreen(modifier: Modifier = Modifier) {
     var showEditEco by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     var selectedProfileSection by remember { mutableIntStateOf(0) }
+
+    val wallpaperPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
+        if (uri != null) {
+            try { context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: Exception) { }
+            wallpaperUri = uri.toString()
+            prefs.edit().putString("wallpaper_uri", wallpaperUri).apply()
+        }
+    }
 
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
         if (uri != null) {
@@ -220,6 +234,10 @@ private fun ProfileScreen(modifier: Modifier = Modifier) {
             mbti = mbti,
             description = description,
             status = status,
+            wallpaperUri = wallpaperUri,
+            themeColor = themeColor,
+            onWallpaperClick = { wallpaperPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+            onThemeColorSave = { newColor -> themeColor = newColor; prefs.edit().putInt("theme_color", newColor).apply() },
             onAvatarClick = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
             onBack = { showEditEco = false },
             onSave = { newName, newHandle, newPronouns, newMbti, newDescription, newStatus ->
@@ -242,38 +260,41 @@ private fun ProfileScreen(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxSize().background(AppBackground).verticalScroll(rememberScrollState())
             .padding(horizontal = 22.dp)
     ) {
-        Spacer(Modifier.height(24.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            Box(modifier = Modifier.size(38.dp).clip(CircleShape).clickable { showSettings = true }, contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.Menu, contentDescription = "Настройки", tint = Color.White, modifier = Modifier.size(23.dp))
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            ProfileAvatar(avatarUri = avatarUri, context = context, onClick = {
-                photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-            })
-            Spacer(Modifier.width(16.dp))
-            Column {
-                Text(username, color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(5.dp))
+        ProfileBackdrop(wallpaperUri, themeColor, context) {
+            Column(Modifier.fillMaxWidth().padding(top = 24.dp, bottom = 12.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    Box(modifier = Modifier.size(38.dp).clip(CircleShape).clickable { showSettings = true }, contentAlignment = Alignment.Center) {
+                        Icon(Icons.Rounded.Menu, contentDescription = "Настройки", tint = Color.White, modifier = Modifier.size(23.dp))
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(handle, color = Color.White, fontSize = 14.sp)
-                    Text("  ·  ", color = Color(0xFF777777), fontSize = 11.sp)
-                    Text(pronouns, color = Color.White, fontSize = 14.sp)
-                    Text("  /  ", color = Color(0xFF777777), fontSize = 12.sp)
-                    Text(mbti, color = Color.White, fontSize = 14.sp)
+                    ProfileAvatar(avatarUri = avatarUri, context = context, onClick = {
+                        photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    })
+                    Spacer(Modifier.width(16.dp))
+                    Column {
+                        Text(username, color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(5.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(handle, color = Color.White, fontSize = 14.sp)
+                            Text("  ·  ", color = Color(0xFF777777), fontSize = 11.sp)
+                            Text(pronouns, color = Color.White, fontSize = 14.sp)
+                            Text("  /  ", color = Color(0xFF777777), fontSize = 12.sp)
+                            Text(mbti, color = Color.White, fontSize = 14.sp)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(17.dp))
+                if (description.isNotBlank()) Text(description, color = Color(0xFFDADADA), fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(18.dp))
+                Row(modifier = Modifier.clip(RoundedCornerShape(18.dp)).padding(horizontal = 2.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Box(modifier = Modifier.size(7.dp).shadow(14.dp, CircleShape, ambientColor = Color.White, spotColor = Color.White).background(Color.White, CircleShape))
+                    Spacer(Modifier.width(10.dp))
+                    Text(status, color = Color.White, fontSize = 14.sp)
                 }
             }
-        }
-        Spacer(Modifier.height(17.dp))
-        if (description.isNotBlank()) Text(description, color = Color(0xFFDADADA), fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.fillMaxWidth())
-        Spacer(Modifier.height(18.dp))
-        Row(modifier = Modifier.clip(RoundedCornerShape(18.dp)).padding(horizontal = 2.dp, vertical = 5.dp),
-            verticalAlignment = Alignment.CenterVertically) {
-            Box(modifier = Modifier.size(7.dp).shadow(14.dp, CircleShape, ambientColor = Color.White, spotColor = Color.White).background(Color.White, CircleShape))
-            Spacer(Modifier.width(10.dp))
-            Text(status, color = Color.White, fontSize = 14.sp)
         }
         Spacer(Modifier.height(20.dp))
         Surface(onClick = { showEditEco = true }, modifier = Modifier.fillMaxWidth().height(44.dp),
@@ -306,6 +327,10 @@ private fun EditEcoScreen(
     mbti: String,
     description: String,
     status: String,
+    wallpaperUri: String?,
+    themeColor: Int,
+    onWallpaperClick: () -> Unit,
+    onThemeColorSave: (Int) -> Unit,
     onAvatarClick: () -> Unit,
     onBack: () -> Unit,
     onSave: (String, String, String, String, String, String) -> Unit
@@ -318,6 +343,7 @@ private fun EditEcoScreen(
     var userStatus by remember { mutableStateOf(status) }
     var showDiscardDialog by remember { mutableStateOf(false) }
     var showIdentitySheet by remember { mutableStateOf(false) }
+    var showColorDialog by remember { mutableStateOf(false) }
     val changed = name != username || userHandle != handle || userPronouns != pronouns ||
         userMbti != mbti || bio != description || userStatus != status
 
@@ -330,31 +356,32 @@ private fun EditEcoScreen(
         Column(Modifier.fillMaxSize().background(AppBackground).padding(horizontal = 22.dp)) {
             Spacer(Modifier.height(44.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Box(Modifier.size(38.dp).clip(CircleShape).clickable { leave() }, contentAlignment = Alignment.Center) {
+                Box(Modifier.size(34.dp).clip(CircleShape).clickable { leave() }, contentAlignment = Alignment.Center) {
                     Text("‹", color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Light)
                 }
-                Surface(onClick = { save() }, shape = RoundedCornerShape(50), color = Color.Transparent,
-                    border = BorderStroke(1.dp, Color(0xFF777777))) {
-                    Box(Modifier.padding(horizontal = 16.dp, vertical = 7.dp), contentAlignment = Alignment.Center) {
-                        Text("сохранить", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                    }
+                Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+                    EcoActionPill("сохранить", "check", { save() })
+                    EcoActionPill("обои", "image", onWallpaperClick)
+                    EcoActionPill("цвет", "palette", { showColorDialog = true })
                 }
             }
             Spacer(Modifier.height(22.dp))
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    ProfileAvatar(avatarUri = avatarUri, context = LocalContext.current, onClick = onAvatarClick)
-                    Spacer(Modifier.width(16.dp))
-                    Column(Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            InlineProfileField(name, { name = it }, "User", Modifier.weight(1f), 22)
-                            Icon(Icons.Rounded.Edit, null, tint = MutedText, modifier = Modifier.size(16.dp))
-                        }
-                        Spacer(Modifier.height(7.dp))
-                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { showIdentitySheet = true }.padding(vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically) {
-                            Text(userHandle, color = Color(0xFFB5B5B5), fontSize = 14.sp)
-                            Text("  ·  $userPronouns  ·  $userMbti", color = Color(0xFFB0B0B0), fontSize = 13.sp, maxLines = 1)
+                ProfileBackdrop(wallpaperUri, themeColor, LocalContext.current) {
+                    Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        ProfileAvatar(avatarUri = avatarUri, context = LocalContext.current, onClick = onAvatarClick)
+                        Spacer(Modifier.width(16.dp))
+                        Column(Modifier.weight(1f)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                InlineProfileField(name, { name = it }, "User", Modifier.weight(1f), 22)
+                                Icon(Icons.Rounded.Edit, null, tint = MutedText, modifier = Modifier.size(16.dp))
+                            }
+                            Spacer(Modifier.height(7.dp))
+                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { showIdentitySheet = true }.padding(vertical = 5.dp),
+                                verticalAlignment = Alignment.CenterVertically) {
+                                Text(userHandle, color = Color(0xFFB5B5B5), fontSize = 14.sp)
+                                Text("  ·  $userPronouns  ·  $userMbti", color = Color(0xFFB0B0B0), fontSize = 13.sp, maxLines = 1)
+                            }
                         }
                     }
                 }
@@ -449,6 +476,10 @@ private fun EditEcoScreen(
         }
     }
 
+    if (showColorDialog) {
+        ColorSettingsDialog(initialColor = themeColor, onSave = { selected -> onThemeColorSave(selected); showColorDialog = false }, onDismiss = { showColorDialog = false })
+    }
+
     if (showDiscardDialog) {
         AlertDialog(
             onDismissRequest = { showDiscardDialog = false },
@@ -467,6 +498,94 @@ private fun EditEcoScreen(
             containerColor = Color(0xFF202020), titleContentColor = Color.White,
             textContentColor = Color.White, shape = RoundedCornerShape(26.dp)
         )
+    }
+}
+
+@Composable
+private fun EcoActionPill(label: String, iconName: String, onClick: () -> Unit) {
+    Surface(onClick = onClick, shape = RoundedCornerShape(50), color = Color.Transparent,
+        border = BorderStroke(1.dp, Color(0xFF777777))) {
+        Row(Modifier.padding(horizontal = 9.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            val icon = when (iconName) {
+                "check" -> Icons.Rounded.Edit
+                "image" -> Icons.Rounded.Article
+                else -> Icons.Rounded.GridView
+            }
+            Icon(icon, null, tint = Color.White, modifier = Modifier.size(12.dp))
+            Text(label, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 9.sp)
+        }
+    }
+}
+
+@Composable
+private fun ColorSettingsDialog(initialColor: Int, onSave: (Int) -> Unit, onDismiss: () -> Unit) {
+    val colors = listOf(
+        0xFFE53935, 0xFFD81B60, 0xFF8E24AA, 0xFF5E35B1, 0xFF3949AB, 0xFF1E88E5, 0xFF039BE5, 0xFF00ACC1,
+        0xFF00897B, 0xFF43A047, 0xFF7CB342, 0xFFC0CA33, 0xFFFDD835, 0xFFFFB300, 0xFFFB8C00, 0xFFF4511E,
+        0xFF6D4C41, 0xFF757575, 0xFF546E7A, 0xFFEC407A, 0xFFAB47BC, 0xFF7E57C2, 0xFF26A69A, 0xFF78909C
+    ).map { Color(it) }
+    var baseColor by remember { mutableStateOf(Color(initialColor)) }
+    var brightness by remember { mutableStateOf(1f) }
+    val adjusted = remember(baseColor, brightness) : Color {
+        val hsv = FloatArray(3)
+        android.graphics.Color.colorToHSV(baseColor.toArgb(), hsv)
+        hsv[2] = brightness.coerceIn(0.12f, 1f)
+        Color(android.graphics.Color.HSVToColor(hsv))
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Цвет профиля", color = Color.White, fontWeight = FontWeight.Bold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                Box(Modifier.fillMaxWidth().height(62.dp).clip(RoundedCornerShape(18.dp))
+                    .background(Brush.verticalGradient(listOf(adjusted.copy(alpha = 0.88f), adjusted.copy(alpha = 0.35f), Color(0xFF171717))))) 
+                Text("Палитра", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                colors.chunked(8).forEach { line ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        line.forEach { color ->
+                            Box(Modifier.weight(1f).height(29.dp).clip(RoundedCornerShape(8.dp))
+                                .background(color).border(if (baseColor == color) 2.dp else 0.dp,
+                                    if (baseColor == color) Color.White else Color.Transparent, RoundedCornerShape(8.dp))
+                                .clickable { baseColor = color })
+                        }
+                    }
+                }
+                Text("Яркость", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                Slider(value = brightness, onValueChange = { brightness = it }, valueRange = 0.12f..1f)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("Темнее", color = MutedText, fontSize = 11.sp)
+                    Text("Светлее", color = MutedText, fontSize = 11.sp)
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { onSave(adjusted.toArgb()) }) { Text("Сохранить", color = Color.White, fontWeight = FontWeight.Bold) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена", color = MutedText) } },
+        containerColor = Color(0xFF202020), shape = RoundedCornerShape(26.dp)
+    )
+}
+
+@Composable
+private fun ProfileBackdrop(wallpaperUri: String?, themeColor: Int, context: Context, content: @Composable () -> Unit) {
+    var bitmap by remember(wallpaperUri) { mutableStateOf<android.graphics.Bitmap?>(null) }
+    LaunchedEffect(wallpaperUri) {
+        bitmap = if (wallpaperUri == null) null else withContext(Dispatchers.IO) {
+            try { LocalBitmapLoader.load(context, Uri.parse(wallpaperUri)) } catch (_: Exception) { null }
+        }
+    }
+    val tint = Color(themeColor)
+    Box(Modifier.fillMaxWidth()) {
+        if (bitmap != null) {
+            Image(bitmap!!.asImageBitmap(), contentDescription = "Обои профиля",
+                modifier = Modifier.matchParentSize(), contentScale = ContentScale.Crop)
+        } else {
+            Box(Modifier.matchParentSize().background(
+                Brush.verticalGradient(listOf(tint.copy(alpha = 0.30f), tint.copy(alpha = 0.10f), Color.Transparent))
+            ))
+        }
+        content()
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(74.dp)
+            .background(Brush.verticalGradient(listOf(Color.Transparent, tint.copy(alpha = 0.08f), tint.copy(alpha = 0.62f)))))
     }
 }
 
