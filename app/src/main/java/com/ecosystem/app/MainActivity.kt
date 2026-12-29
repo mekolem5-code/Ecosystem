@@ -49,6 +49,9 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Article
 import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -508,9 +511,9 @@ private fun EcoActionPill(label: String, iconName: String, onClick: () -> Unit) 
         Row(Modifier.padding(horizontal = 9.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             val icon = when (iconName) {
-                "check" -> Icons.Rounded.Edit
-                "image" -> Icons.Rounded.Article
-                else -> Icons.Rounded.GridView
+                "check" -> Icons.Rounded.Check
+                "image" -> Icons.Rounded.Image
+                else -> Icons.Rounded.Palette
             }
             Icon(icon, null, tint = Color.White, modifier = Modifier.size(12.dp))
             Text(label, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 9.sp)
