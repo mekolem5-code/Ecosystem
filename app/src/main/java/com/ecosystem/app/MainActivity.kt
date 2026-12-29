@@ -270,7 +270,7 @@ private fun ProfileScreen(modifier: Modifier = Modifier) {
             }
         }
         ProfileBackdrop(wallpaperUri, themeColor, context) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 20.dp, bottom = 16.dp)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 30.dp, bottom = 16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     ProfileAvatar(avatarUri = avatarUri, context = context, onClick = {
                         photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
@@ -289,7 +289,7 @@ private fun ProfileScreen(modifier: Modifier = Modifier) {
                     }
                 }
                 Spacer(Modifier.height(17.dp))
-                if (description.isNotBlank()) Text(description, color = Color(0xFFDADADA), fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.fillMaxWidth())
+                if (description.isNotBlank()) Text(description, color = Color.White, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(18.dp))
                 Row(modifier = Modifier.clip(RoundedCornerShape(18.dp)).padding(horizontal = 2.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically) {
@@ -373,20 +373,32 @@ private fun EditEcoScreen(
             Spacer(Modifier.height(22.dp))
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                 ProfileBackdrop(wallpaperUri, themeColor, LocalContext.current) {
-                    Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        ProfileAvatar(avatarUri = avatarUri, context = LocalContext.current, onClick = onAvatarClick)
-                        Spacer(Modifier.width(16.dp))
-                        Column(Modifier.weight(1f)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                InlineProfileField(name, { name = it }, "User", Modifier.weight(1f), 22)
-                                Icon(Icons.Rounded.Edit, null, tint = MutedText, modifier = Modifier.size(16.dp))
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 20.dp)) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            ProfileAvatar(avatarUri = avatarUri, context = LocalContext.current, onClick = onAvatarClick)
+                            Spacer(Modifier.width(16.dp))
+                            Column(Modifier.weight(1f)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    InlineProfileField(name, { name = it }, "User", Modifier.weight(1f), 22)
+                                    Icon(Icons.Rounded.Edit, null, tint = MutedText, modifier = Modifier.size(16.dp))
+                                }
+                                Spacer(Modifier.height(7.dp))
+                                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { showIdentitySheet = true }.padding(vertical = 5.dp),
+                                    verticalAlignment = Alignment.CenterVertically) {
+                                    Text(userHandle, color = Color.White, fontSize = 15.sp)
+                                    Text("  ·  $userPronouns  ·  $userMbti", color = Color.White, fontSize = 14.sp, maxLines = 1)
+                                }
                             }
-                            Spacer(Modifier.height(7.dp))
-                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { showIdentitySheet = true }.padding(vertical = 5.dp),
-                                verticalAlignment = Alignment.CenterVertically) {
-                                Text(userHandle, color = Color(0xFFB5B5B5), fontSize = 14.sp)
-                                Text("  ·  $userPronouns  ·  $userMbti", color = Color(0xFFB0B0B0), fontSize = 13.sp, maxLines = 1)
-                            }
+                        }
+                        if (bio.isNotBlank()) {
+                            Spacer(Modifier.height(15.dp))
+                            Text(bio, color = Color.White, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium)
+                        }
+                        Spacer(Modifier.height(14.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(8.dp).background(Color.White, CircleShape))
+                            Spacer(Modifier.width(10.dp))
+                            Text(userStatus, color = Color.White, fontSize = 16.sp)
                         }
                     }
                 }
@@ -510,15 +522,15 @@ private fun EditEcoScreen(
 private fun EcoActionPill(label: String, iconName: String, onClick: () -> Unit) {
     Surface(onClick = onClick, shape = RoundedCornerShape(50), color = Color.Transparent,
         border = BorderStroke(1.dp, Color(0xFF777777))) {
-        Row(Modifier.padding(horizontal = 9.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
+        Row(Modifier.padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             val icon = when (iconName) {
                 "check" -> Icons.Rounded.Check
                 "image" -> Icons.Rounded.Image
                 else -> Icons.Rounded.Palette
             }
-            Icon(icon, null, tint = Color.White, modifier = Modifier.size(12.dp))
-            Text(label, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 9.sp)
+            Icon(icon, null, tint = Color.White, modifier = Modifier.size(14.dp))
+            Text(label, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 10.5.sp)
         }
     }
 }
@@ -588,8 +600,7 @@ private fun ProfileBackdrop(wallpaperUri: String?, themeColor: Int, context: Con
                 Brush.verticalGradient(listOf(tint.copy(alpha = 0.34f), tint.copy(alpha = 0.18f), tint.copy(alpha = 0.06f), Color.Transparent))
             ))
         }
-        content()
-        // Long multi-stop fade avoids a visible hard cutoff at the bottom of the wallpaper.
+        // Fade stays behind profile text and controls, so labels and outlines remain fully bright.
         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(190.dp)
             .background(Brush.verticalGradient(listOf(
                 Color.Transparent,
@@ -599,6 +610,7 @@ private fun ProfileBackdrop(wallpaperUri: String?, themeColor: Int, context: Con
                 Color.Black.copy(alpha = 0.72f),
                 AppBackground
             ))))
+        content()
     }
 }
 
