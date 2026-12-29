@@ -260,30 +260,31 @@ private fun ProfileScreen(modifier: Modifier = Modifier) {
 
     Column(
         modifier = modifier.fillMaxSize().background(AppBackground).verticalScroll(rememberScrollState())
-            .padding(horizontal = 22.dp)
     ) {
+        // Separate black header strip keeps the settings icon clear of the wallpaper.
+        Box(Modifier.fillMaxWidth().height(58.dp).background(Color.Black).padding(horizontal = 22.dp),
+            contentAlignment = Alignment.CenterEnd) {
+            Box(modifier = Modifier.size(42.dp).clip(CircleShape).clickable { showSettings = true },
+                contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.Menu, contentDescription = "Настройки", tint = Color.White, modifier = Modifier.size(25.dp))
+            }
+        }
         ProfileBackdrop(wallpaperUri, themeColor, context) {
-            Column(Modifier.fillMaxWidth().padding(top = 24.dp, bottom = 12.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    Box(modifier = Modifier.size(38.dp).clip(CircleShape).clickable { showSettings = true }, contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.Menu, contentDescription = "Настройки", tint = Color.White, modifier = Modifier.size(23.dp))
-                    }
-                }
-                Spacer(Modifier.height(12.dp))
+            Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 20.dp, bottom = 16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     ProfileAvatar(avatarUri = avatarUri, context = context, onClick = {
                         photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                     })
                     Spacer(Modifier.width(16.dp))
                     Column {
-                        Text(username, color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                        Text(username, color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(5.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(handle, color = Color.White, fontSize = 14.sp)
+                            Text(handle, color = Color.White, fontSize = 16.sp)
                             Text("  ·  ", color = Color(0xFF777777), fontSize = 11.sp)
-                            Text(pronouns, color = Color.White, fontSize = 14.sp)
+                            Text(pronouns, color = Color.White, fontSize = 15.sp)
                             Text("  /  ", color = Color(0xFF777777), fontSize = 12.sp)
-                            Text(mbti, color = Color.White, fontSize = 14.sp)
+                            Text(mbti, color = Color.White, fontSize = 15.sp)
                         }
                     }
                 }
@@ -292,22 +293,24 @@ private fun ProfileScreen(modifier: Modifier = Modifier) {
                 Spacer(Modifier.height(18.dp))
                 Row(modifier = Modifier.clip(RoundedCornerShape(18.dp)).padding(horizontal = 2.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    Box(modifier = Modifier.size(7.dp).shadow(14.dp, CircleShape, ambientColor = Color.White, spotColor = Color.White).background(Color.White, CircleShape))
+                    Box(modifier = Modifier.size(8.dp).shadow(14.dp, CircleShape, ambientColor = Color.White, spotColor = Color.White).background(Color.White, CircleShape))
                     Spacer(Modifier.width(10.dp))
-                    Text(status, color = Color.White, fontSize = 14.sp)
+                    Text(status, color = Color.White, fontSize = 16.sp)
+                }
+                Spacer(Modifier.height(20.dp))
+                Surface(onClick = { showEditEco = true }, modifier = Modifier.fillMaxWidth().height(44.dp),
+                    shape = RoundedCornerShape(50), color = Color.Transparent, border = BorderStroke(1.dp, Color(0xFF777777))) {
+                    Box(contentAlignment = Alignment.Center) { Text("изменить eco", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
                 }
             }
         }
-        Spacer(Modifier.height(20.dp))
-        Surface(onClick = { showEditEco = true }, modifier = Modifier.fillMaxWidth().height(44.dp),
-            shape = RoundedCornerShape(50), color = Color.Transparent, border = BorderStroke(1.dp, Color(0xFF777777))) {
-            Box(contentAlignment = Alignment.Center) { Text("изменить eco", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+        Spacer(Modifier.height(24.dp))
+        Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp)) {
+            ProfileSectionSwitcher(selectedSection = selectedProfileSection, onSelect = { selectedProfileSection = it })
+            Spacer(Modifier.height(18.dp))
+            ProfileSectionContent(selectedSection = selectedProfileSection)
+            Spacer(Modifier.height(24.dp))
         }
-        Spacer(Modifier.height(24.dp))
-        ProfileSectionSwitcher(selectedSection = selectedProfileSection, onSelect = { selectedProfileSection = it })
-        Spacer(Modifier.height(18.dp))
-        ProfileSectionContent(selectedSection = selectedProfileSection)
-        Spacer(Modifier.height(24.dp))
     }
 
     if (showSettings) {
@@ -582,12 +585,20 @@ private fun ProfileBackdrop(wallpaperUri: String?, themeColor: Int, context: Con
                 modifier = Modifier.matchParentSize(), contentScale = ContentScale.Crop)
         } else {
             Box(Modifier.matchParentSize().background(
-                Brush.verticalGradient(listOf(tint.copy(alpha = 0.30f), tint.copy(alpha = 0.10f), Color.Transparent))
+                Brush.verticalGradient(listOf(tint.copy(alpha = 0.34f), tint.copy(alpha = 0.18f), tint.copy(alpha = 0.06f), Color.Transparent))
             ))
         }
         content()
-        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(74.dp)
-            .background(Brush.verticalGradient(listOf(Color.Transparent, tint.copy(alpha = 0.08f), tint.copy(alpha = 0.62f)))))
+        // Long multi-stop fade avoids a visible hard cutoff at the bottom of the wallpaper.
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(190.dp)
+            .background(Brush.verticalGradient(listOf(
+                Color.Transparent,
+                Color.Black.copy(alpha = 0.08f),
+                tint.copy(alpha = 0.10f),
+                tint.copy(alpha = 0.24f),
+                Color.Black.copy(alpha = 0.72f),
+                AppBackground
+            ))))
     }
 }
 
