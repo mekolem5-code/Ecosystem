@@ -527,7 +527,7 @@ private fun ColorSettingsDialog(initialColor: Int, onSave: (Int) -> Unit, onDism
     ).map { Color(it) }
     var baseColor by remember { mutableStateOf(Color(initialColor)) }
     var brightness by remember { mutableStateOf(1f) }
-    val adjusted = remember(baseColor, brightness) : Color {
+    val adjusted = remember(baseColor, brightness) {
         val hsv = FloatArray(3)
         android.graphics.Color.colorToHSV(baseColor.toArgb(), hsv)
         hsv[2] = brightness.coerceIn(0.12f, 1f)
